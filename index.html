@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="vi" data-gd="jarvis">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>JARVIS</title>
+  <script>
+    // Theme before first paint (no flash): last choice on this phone, JARVIS by default.
+    try { var g = localStorage.getItem("jarvis-gd"); if (g === "jarvis" || g === "so-mau") document.documentElement.dataset.gd = g; } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Chakra+Petch:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <header class="dau">
+    <div class="ten-khoi">
+      <div class="ten"><span class="ten-jarvis">J.A.R.V.I.S</span><span class="ten-so">Sổ JARVIS</span></div>
+      <div class="ngay-nay" id="ngayNay"></div>
+      <div class="cap-nhat" id="capNhat" role="status" hidden></div>
+    </div>
+    <button class="nut-gd" id="nutGd" aria-haspopup="dialog" aria-controls="tamGd">Tuỳ chọn</button>
+  </header>
+
+  <div class="tam-gd" id="tamGd" role="dialog" aria-label="Tuỳ chọn" hidden>
+    <h3 class="nhom-tc">Giao diện</h3>
+    <button class="lua-chon" data-gd="jarvis">
+      <span class="mau-thu thu-jarvis"><i></i><i></i><i></i></span>
+      <b>JARVIS</b><span>Màn hình kiểu Iron Man, nền tối, nét xanh phát sáng</span>
+    </button>
+    <button class="lua-chon" data-gd="so-mau">
+      <span class="mau-thu thu-so"><i></i><i></i><i></i></span>
+      <b>Sổ màu</b><span>Sáng, mỗi mảng một màu bút dạ, tự tối theo Telegram</span>
+    </button>
+    <h3 class="nhom-tc">Giọng JARVIS <span>khi trả lời tin nhắn thoại</span></h3>
+    <div class="ds-giong" id="dsGiong"><p class="trong">Đang tải danh sách giọng…</p></div>
+    <p id="giong-tt" class="trang-thai" hidden></p>
+    <h3 class="nhom-tc">Nhắc chủ động <span>JARVIS tự nhắn khi thấy cần</span></h3>
+    <div class="ds-cd" id="dsCd"><p class="trong">Đang tải…</p></div>
+    <p id="cd-tt" class="trang-thai" hidden></p>
+  </div>
+
+  <nav class="tab" id="tab" aria-label="Trang">
+    <button data-trang="hom-nay">Hôm nay</button>
+    <button data-trang="nhat-ky">Nhật ký</button>
+    <button data-trang="ban-tin">Bản tin</button>
+    <button data-trang="hoc">Học</button>
+    <button data-trang="lich">Lịch</button>
+    <button data-trang="usage">Usage</button>
+  </nav>
+
+  <div id="canhbao" class="canh-bao" hidden></div>
+  <div id="loi" class="loi" hidden></div>
+
+  <main>
+    <!-- HÔM NAY -->
+    <section class="trang" id="t-hom-nay" hidden>
+      <div class="mo-dau">
+        <div class="dong-ho" id="dongHo">
+          <div class="dh-tam">
+            <div class="nhan">Cất điện thoại lúc</div>
+            <div class="so-lon so" id="gioCat">--:--</div>
+            <div class="phu" id="demNguoc"></div>
+          </div>
+        </div>
+        <p class="chu-giai dh-chu-giai">
+          <span class="mau vong" style="--m:var(--c-ke-hoach)"></span>giờ nên ngủ
+          <span class="mau vong" style="--m:var(--c-dem-qua)"></span>đêm qua
+          <span class="mau kim"></span>bây giờ
+        </p>
+      </div>
+
+      <dl class="chi-so">
+        <div><dt>Chuỗi đạt</dt><dd class="so" id="chuoi">–</dd></div>
+        <div><dt>Đêm đạt</dt><dd class="so" id="dat">–</dd></div>
+        <div><dt>Lệch giờ dậy</dt><dd class="so" id="sd">–</dd></div>
+        <div><dt>Giờ dậy đặt</dt><dd class="so" id="gioDay">–</dd></div>
+      </dl>
+
+      <section class="o" data-mang="ngu">
+        <h2>Giấc ngủ 14 đêm</h2>
+        <div id="nguChart" class="bieu-do"></div>
+        <p class="chu-giai"><span class="mau" style="--m:var(--c-dat)"></span>đạt <span class="mau" style="--m:var(--c-truot)"></span>trượt <span class="mau vach"></span>giờ cất máy, giờ dậy</p>
+        <details class="sua-ngu" id="suaNgu">
+          <summary>Sửa giờ ngủ <small>(điện thoại ghi sai, vd ngủ nướng tới trưa)</small></summary>
+          <div class="sn-luoi">
+            <label>Đêm dậy ngày <select id="sn-dem"></select></label>
+            <p class="sn-goc" id="sn-goc"></p>
+            <label>Ngủ lúc <input type="time" id="sn-ngu"> <small>để trống = giữ giờ điện thoại ghi</small></label>
+            <label>Dậy lúc <input type="time" id="sn-day" required></label>
+            <div class="sn-nut"><button class="nut chinh" id="sn-luu" type="button">Lưu</button><button class="nut" id="sn-bo" type="button" hidden>Về như điện thoại ghi</button></div>
+            <p class="trang-thai" id="ngu-tt" role="status" hidden></p>
+          </div>
+        </details>
+      </section>
+
+      <section class="o" data-mang="mh">
+        <h2>Màn hình 7 ngày</h2>
+        <p class="hom-nay so" id="homNay"></p>
+        <div id="mxhChart" class="bieu-do"></div>
+        <p class="chu-giai"><span class="mau" style="--m:var(--c-chrome)"></span>Chrome (≈ Facebook) <span class="mau" style="--m:var(--c-grab)"></span>Grab</p>
+      </section>
+
+      <section class="o" data-mang="buoc">
+        <h2>Bước chân</h2>
+        <div id="buocChart" class="bieu-do"></div>
+      </section>
+      <p class="cuoi" id="moi"></p>
+    </section>
+
+    <!-- NHẬT KÝ -->
+    <section class="trang" id="t-nhat-ky" hidden>
+      <div class="chon" id="nk-loai" role="tablist">
+        <button data-loai="nhatKy" class="dang">Nhật ký</button>
+        <button data-loai="xemTuan">Xem tuần</button>
+        <button data-loai="ghiNho">Ghi nhớ</button>
+      </div>
+      <div id="nk"></div>
+    </section>
+
+    <!-- BẢN TIN -->
+    <section class="trang" id="t-ban-tin" hidden>
+      <div id="bt"></div>
+    </section>
+
+    <!-- HỌC -->
+    <section class="trang" id="t-hoc" hidden>
+      <div id="hoc"></div>
+      <p id="hoc-tt" class="trang-thai" hidden></p>
+    </section>
+
+    <!-- LỊCH -->
+    <section class="trang" id="t-lich" hidden>
+      <p class="ghi-chu">Giờ Việt Nam. “Nhắn nguyên văn” gửi đúng chữ bạn viết, không tốn lượt AI. “Giao JARVIS” để JARVIS làm việc đó rồi nhắn bạn. Lịch cố định chỉ đổi giờ, thứ hoặc bật/tắt.</p>
+      <div id="lich-ds" class="lich-ds"></div>
+      <p id="lich-tt" class="trang-thai" hidden></p>
+      <button class="nut chinh" id="lich-them">Thêm lịch nhắc</button>
+
+      <form id="lich-form" class="bieu-mau o" hidden>
+        <h2 id="lf-tieu-de">Lịch nhắc mới</h2>
+        <label>Tên <input name="ten" maxlength="60" placeholder="vd. Gọi mẹ"></label>
+        <label>Nội dung <textarea name="noiDung" rows="3" maxlength="2000" required placeholder="Chữ sẽ được gửi cho bạn, hoặc việc giao cho JARVIS"></textarea></label>
+        <label class="hang">Giờ <input type="time" name="gio" required></label>
+        <fieldset>
+          <legend>Lặp</legend>
+          <label class="radio"><input type="radio" name="lap" value="ngay" checked> Hằng ngày</label>
+          <label class="radio"><input type="radio" name="lap" value="thu"> Theo thứ</label>
+          <label class="radio"><input type="radio" name="lap" value="mot"> Một lần</label>
+          <div class="thu" id="lf-thu" hidden>
+            <label><input type="checkbox" value="1">T2</label><label><input type="checkbox" value="2">T3</label>
+            <label><input type="checkbox" value="3">T4</label><label><input type="checkbox" value="4">T5</label>
+            <label><input type="checkbox" value="5">T6</label><label><input type="checkbox" value="6">T7</label>
+            <label><input type="checkbox" value="0">CN</label>
+          </div>
+          <label class="hang" id="lf-ngay" hidden>Ngày <input type="date" name="ngay"></label>
+        </fieldset>
+        <fieldset id="lf-kieu">
+          <legend>Kiểu</legend>
+          <label class="radio"><input type="radio" name="kieu" value="nhac" checked> Nhắn nguyên văn</label>
+          <label class="radio"><input type="radio" name="kieu" value="viec"> Giao JARVIS</label>
+        </fieldset>
+        <div class="hang-nut">
+          <button type="submit" class="nut chinh">Lưu</button>
+          <button type="button" class="nut" id="lf-huy">Huỷ</button>
+          <button type="button" class="nut xoa" id="lf-xoa" hidden>Xoá</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- USAGE -->
+    <section class="trang" id="t-usage" hidden>
+      <div class="chon" id="us-theo">
+        <button data-theo="ngay" class="dang">Ngày</button>
+        <button data-theo="thang">Tháng</button>
+        <button data-theo="nam">Năm</button>
+      </div>
+      <div class="loc">
+        <label>Từ <input id="us-tu"></label>
+        <label>Đến <input id="us-den"></label>
+      </div>
+      <section class="o" data-mang="tien">
+        <p class="tong so" id="us-tong"></p>
+        <div id="us-chart" class="bieu-do"></div>
+        <div class="bang-cuon"><table class="bang so" id="us-bang"></table></div>
+      </section>
+
+      <section class="o" data-mang="tien"><h2>OpenRouter</h2><div id="us-or"></div></section>
+      <section class="o" data-mang="giong"><h2>Gemini (giọng nói)</h2><div id="us-gg"></div></section>
+      <section class="o" data-mang="nho"><h2>Bộ nhớ hội thoại</h2><div id="us-ctx"></div></section>
+      <p class="cuoi" id="us-moi"></p>
+    </section>
+  </main>
+
+  <!-- v5.4: one audio element for lesson listening (kept outside the pages so it plays across tabs) -->
+  <audio id="am" preload="auto"></audio>
+  <div class="am-nho" id="am-nho" hidden></div>
+  <div class="tip" id="tip" role="status" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
